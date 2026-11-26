@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { db } from './prisma/db.js';
 
 export interface Task {
   id: number;
@@ -8,24 +9,18 @@ export interface Task {
 
 @Injectable()
 export class TasksService {
-  private readonly tasks: Task[] = [];
-  private nextId = 1;
-
-  create(dto: { title: string; completed?: boolean }): Task {
-    const task: Task = {
-      id: this.nextId++,
+  create(dto: { title: string; completed?: boolean }): Promise<Task> {
+    return db.orm.public.Task.create({
       title: dto.title,
       completed: dto.completed ?? false,
-    };
-    this.tasks.push(task);
-    return task;
+    });
   }
 
-  findAll(): Task[] {
-    return this.tasks;
+  async findAll(): Promise<Task[]> {
+    return db.orm.public.Task.select('id', 'title', 'completed').all();
   }
 
-  findOne(id: number): Task | undefined {
-    return this.tasks.find(t => t.id === id);
+  findOne(id: number): Promise<Task | null> {
+    return db.orm.public.Task.first({ id });
   }
 }

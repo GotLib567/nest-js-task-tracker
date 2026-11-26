@@ -8,15 +8,22 @@ describe('AppController', () => {
   beforeEach(async () => {
     const app: TestingModule = await Test.createTestingModule({
       controllers: [TasksController],
-      providers: [TasksService],
+      providers: [
+        {
+          provide: TasksService,
+          useValue: {
+            findAll: () => Promise.resolve([]),
+          },
+        },
+      ],
     }).compile();
 
     appController = app.get<TasksController>(TasksController);
   });
 
   describe('root', () => {
-    it('should return tasks list', () => {
-      expect(appController.getTasks()).toBe([]);
+    it('should return tasks list', async () => {
+      await expect(appController.getTasks()).resolves.toEqual([]);
     });
   });
 });

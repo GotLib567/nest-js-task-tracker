@@ -20,18 +20,18 @@ export class TasksController {
   constructor(private readonly tasksService: TasksService) {}
 
   @Get()
-  getTasks(): Task[] {
+  getTasks(): Promise<Task[]> {
     return this.tasksService.findAll();
   }
 
   @Get(':id')
-  getTaskById(@Param('id', ParseIntPipe) id: number): Task | undefined {
+  getTaskById(@Param('id', ParseIntPipe) id: number): Promise<Task | null> {
     return this.tasksService.findOne(id);
   }
 
   @Post()
   @HttpCode(HttpStatus.CREATED)
-  create(@Body() dto: { title: string; completed?: boolean }): Task  {
+  create(@Body() dto: { title: string; completed?: boolean }): Promise<Task> {
     return this.tasksService.create(dto);
   }
 }

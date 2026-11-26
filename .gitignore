@@ -57,3 +57,13 @@ pids
 
 # Diagnostic reports (https://nodejs.org/api/report.html)
 report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
+
+# Prisma copies the same agent skills into every coding-agent folder.
+# They already ship inside @prisma/orm-postgres. Restore with: npx prisma skills sync
+.agents/skills/
+.claude/skills/
+.cursor/skills/
+.devin/
+
+# Scaffold welcome page from `prisma orm init`. The contract is the source of truth.
+prisma-8.md
