@@ -8,6 +8,7 @@ import {
   HttpCode,
   HttpStatus,
 } from '@nestjs/common';
+import { Session, type UserSession } from '@thallesp/nestjs-better-auth';
 import { TasksService, Task } from './app.service.js';
 
 export class CreateTaskDto {
@@ -20,18 +21,24 @@ export class TasksController {
   constructor(private readonly tasksService: TasksService) {}
 
   @Get()
-  getTasks(): Promise<Task[]> {
-    return this.tasksService.findAll();
+  getTasks(@Session() session: UserSession): Promise<Task[]> {
+    return this.tasksService.findAll(session.user.id);
   }
 
   @Get(':id')
-  getTaskById(@Param('id', ParseIntPipe) id: number): Promise<Task | null> {
-    return this.tasksService.findOne(id);
+  getTaskById(
+    @Session() session: UserSession,
+    @Param('id', ParseIntPipe) id: number,
+  ): Promise<Task | null> {
+    return this.tasksService.findOne(session.user.id, id);
   }
 
   @Post()
   @HttpCode(HttpStatus.CREATED)
-  create(@Body() dto: { title: string; completed?: boolean }): Promise<Task> {
-    return this.tasksService.create(dto);
+  create(
+    @Session() session: UserSession,
+    @Body() dto: { title: string; completed?: boolean },
+  ): Promise<Task> {
+    return this.tasksService.create(session.user.id, dto);
   }
 }

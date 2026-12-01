@@ -1,4 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
+import type { UserSession } from '@thallesp/nestjs-better-auth';
 import { TasksController } from './app.controller.js';
 import { TasksService } from './app.service.js';
 
@@ -23,7 +24,8 @@ describe('AppController', () => {
 
   describe('root', () => {
     it('should return tasks list', async () => {
-      await expect(appController.getTasks()).resolves.toEqual([]);
+      const session = { user: { id: 'user-1' } } as UserSession;
+      await expect(appController.getTasks(session)).resolves.toEqual([]);
     });
   });
 });

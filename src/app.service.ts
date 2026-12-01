@@ -5,22 +5,29 @@ export interface Task {
   id: number;
   title: string;
   completed: boolean;
+  userId: string;
 }
 
 @Injectable()
 export class TasksService {
-  create(dto: { title: string; completed?: boolean }): Promise<Task> {
+  create(
+    userId: string,
+    dto: { title: string; completed?: boolean },
+  ): Promise<Task> {
     return db.orm.public.Task.create({
       title: dto.title,
       completed: dto.completed ?? false,
+      userId,
     });
   }
 
-  async findAll(): Promise<Task[]> {
-    return db.orm.public.Task.select('id', 'title', 'completed').all();
+  async findAll(userId: string): Promise<Task[]> {
+    return db.orm.public.Task.where({ userId })
+      .select('id', 'title', 'completed', 'userId')
+      .all();
   }
 
-  findOne(id: number): Promise<Task | null> {
-    return db.orm.public.Task.first({ id });
+  findOne(userId: string, id: number): Promise<Task | null> {
+    return db.orm.public.Task.where({ id, userId }).first();
   }
 }
